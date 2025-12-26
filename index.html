@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Prompt to Video</title>
+</head>
+<body>
+  <h2>Prompt → 30–60s Video</h2>
+  <textarea id="prompt" placeholder="Describe your video..." style="width:100%;height:100px"></textarea>
+  <br><br>
+  <button onclick="generate()">Generate</button>
+  <br><br>
+  <video id="video" controls style="width:100%"></video>
+
+<script>
+async function generate() {
+  const text = document.getElementById("prompt").value;
+  if (!text) return alert("Enter a prompt");
+
+  const utter = new SpeechSynthesisUtterance(text);
+  speechSynthesis.speak(utter);
+
+  const stream = document.body.captureStream();
+  const recorder = new MediaRecorder(stream);
+  const chunks = [];
+
+  recorder.ondataavailable = e => chunks.push(e.data);
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: "video/webm" });
+    document.getElementById("video").src = URL.createObjectURL(blob);
+  };
+
+  recorder.start();
+  setTimeout(() => recorder.stop(), 30000); // 30 seconds
+}
+</script>
+</body>
+</html>
